@@ -24,9 +24,9 @@ GO
 CREATE TABLE dbo.Departments
 (
     DepartmentId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    Country NVARCHAR(100) NOT NULL UNIQUE,
+    CountryId INT NOT NULL UNIQUE,
     CONSTRAINT FK_Departments_Countries
-        FOREIGN KEY (Country) REFERENCES dbo.Countries (CountryName)
+        FOREIGN KEY (CountryId) REFERENCES dbo.Countries (CountryId)
 );
 GO
 

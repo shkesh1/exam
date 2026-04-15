@@ -33,6 +33,10 @@ Server=localhost;Database=PayrollDb;Trusted_Connection=True;TrustServerCertifica
 
 При необходимости измените ее в файле `PayrollWinFormsApp/PayrollDbContext.cs`.
 
+## Важно по структуре Departments
+
+Таблица `Departments` хранит ссылку на страну как `CountryId` (FK на `Countries.CountryId`), а не название страны.
+
 ## Запуск
 
 Откройте папку `PayrollWinFormsApp` как C# проект и запустите приложение в Visual Studio / Rider под Windows.
