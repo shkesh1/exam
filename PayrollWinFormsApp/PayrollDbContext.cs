@@ -41,14 +41,13 @@ public class PayrollDbContext : DbContext
             .IsUnique();
 
         modelBuilder.Entity<Department>()
-            .HasIndex(d => d.Country)
+            .HasIndex(d => d.CountryId)
             .IsUnique();
 
         modelBuilder.Entity<Department>()
-            .HasOne(d => d.CountryRef)
+            .HasOne(d => d.Country)
             .WithMany(c => c.Departments)
-            .HasForeignKey(d => d.Country)
-            .HasPrincipalKey(c => c.CountryName);
+            .HasForeignKey(d => d.CountryId);
 
         modelBuilder.Entity<Employee>()
             .HasOne(e => e.Department)

@@ -23,6 +23,7 @@ public class MainForm : Form
     private readonly BindingSource _payslipsBindingSource;
 
     private readonly List<Department> _departments = new();
+    private readonly Dictionary<int, string> _countryNamesById = new();
 
     public MainForm(PayrollDbContext dbContext)
     {
@@ -96,7 +97,7 @@ public class MainForm : Form
             DataPropertyName = nameof(Employee.DepartmentId),
             HeaderText = "Отдел",
             Width = 260,
-            DisplayMember = nameof(Department.Country),
+            DisplayMember = nameof(DepartmentViewItem.Name),
             ValueMember = nameof(Department.DepartmentId),
             FlatStyle = FlatStyle.Flat
         };
@@ -174,18 +175,35 @@ public class MainForm : Form
     private async Task LoadDepartmentsAsync()
     {
         _departments.Clear();
+        _countryNamesById.Clear();
+
+        var countries = await _dbContext.Countries
+            .AsNoTracking()
+            .ToListAsync();
+        foreach (var country in countries)
+        {
+            _countryNamesById[country.CountryId] = country.CountryName;
+        }
+
         _departments.AddRange(await _dbContext.Departments
             .AsNoTracking()
-            .OrderBy(d => d.Country)
+            .OrderBy(d => d.DepartmentId)
             .ToListAsync());
 
-        _employeesDepartmentColumn.DataSource = _departments;
+        var departmentViewItems = _departments
+            .Select(d => new DepartmentViewItem(
+                d.DepartmentId,
+                _countryNamesById.TryGetValue(d.CountryId, out var countryName)
+                    ? $"{countryName} (Dept #{d.DepartmentId})"
+                    : $"CountryId={d.CountryId} (Dept #{d.DepartmentId})"))
+            .ToList();
+        _employeesDepartmentColumn.DataSource = departmentViewItems;
 
         var filterItems = new List<DepartmentFilterItem>
         {
             new(0, "Все отделы")
         };
-        filterItems.AddRange(_departments.Select(d => new DepartmentFilterItem(d.DepartmentId, d.Country)));
+        filterItems.AddRange(departmentViewItems.Select(d => new DepartmentFilterItem(d.DepartmentId, d.Name)));
 
         _departmentsFilterComboBox.DataSource = filterItems;
         _departmentsFilterComboBox.DisplayMember = nameof(DepartmentFilterItem.Name);
@@ -273,4 +291,5 @@ public class MainForm : Form
     }
 
     private sealed record DepartmentFilterItem(int DepartmentId, string Name);
+    private sealed record DepartmentViewItem(int DepartmentId, string Name);
 }
