@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Кадровый\nспециалист" as HR
+actor "Бухгалтер" as ACC
+actor "Администратор\nсистемы" as ADM
+
+rectangle "Информационная система\nначисления зарплаты" {
+  usecase "Вести справочник\nстран" as UC_Countries
+  usecase "Вести справочник\nотделов" as UC_Departments
+  usecase "Просматривать\nсотрудников" as UC_ViewEmployees
+  usecase "Редактировать\nсотрудников" as UC_EditEmployees
+  usecase "Фильтровать\nсотрудников по отделам" as UC_FilterEmployees
+  usecase "Просматривать\nтабельные листы\n(по сотруднику и месяцу)" as UC_ViewPayslips
+  usecase "Формировать данные\nдля расчета зарплаты" as UC_PreparePayroll
+}
+
+HR --> UC_ViewEmployees
+HR --> UC_EditEmployees
+HR --> UC_FilterEmployees
+HR --> UC_ViewPayslips
+
+ACC --> UC_ViewPayslips
+ACC --> UC_PreparePayroll
+
+ADM --> UC_Countries
+ADM --> UC_Departments
+
+UC_EditEmployees ..> UC_ViewEmployees : <<include>>
+UC_FilterEmployees ..> UC_ViewEmployees : <<extend>>
+UC_PreparePayroll ..> UC_ViewPayslips : <<include>>
+
+@enduml

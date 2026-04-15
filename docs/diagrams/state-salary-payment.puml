@@ -1,0 +1,24 @@
+@startuml
+title Диаграмма состояний: "Оплата отработанного времени" (Salary)
+
+[*] --> Draft : Создан расчёт\n(на основе Payslip)
+
+state Draft as "Черновик расчёта"
+state Calculated as "Рассчитано"
+state Approved as "Подтверждено"
+state Rejected as "Отклонено"
+state Paid as "Выплачено"
+state Archived as "Архивировано"
+
+Draft --> Calculated : Выполнить формулу:\nSalary = TotalHours * SalaryRate +\n((TotalHours * SalaryRate)/100) * PremiumPercentage
+Calculated --> Approved : Проверка бухгалтером/HR
+Calculated --> Rejected : Обнаружена ошибка в данных
+
+Rejected --> Draft : Исправить Payslip\nи пересчитать
+
+Approved --> Paid : Перечисление сотруднику
+Paid --> Archived : Закрытие периода
+
+Archived --> [*]
+
+@enduml
